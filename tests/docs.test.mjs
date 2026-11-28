@@ -14,6 +14,35 @@ test("README covers install, setup, first task, exit, and troubleshooting", () =
   }
 });
 
+function readHooks() {
+  const text = readFileSync(join(root, "generated/vibe/ai.mistral.vibe/hooks.toml"), "utf8");
+  return text
+    .split("[[hooks]]")
+    .slice(1)
+    .map((block) => {
+      const hook = {};
+      for (const line of block.split("\n")) {
+        const field = line.match(/^([a-z_]+)\s*=\s*"([^"]*)"/);
+        if (field) hook[field[1]] = field[2];
+      }
+      return hook;
+    });
+}
+
+test("SECURITY lists every shipped hook with its type", () => {
+  const hooks = readHooks();
+  assert.ok(hooks.length > 0, "hooks.toml declares no hooks");
+  const rows = readFileSync(join(root, "SECURITY.md"), "utf8").replace(/\n/g, " ");
+  for (const hook of hooks) {
+    const row = new RegExp(`\\|\\s*\`${hook.name}\`\\s*\\|\\s*\`${hook.type}\``);
+    assert.match(
+      rows,
+      row,
+      `SECURITY.md has no row for the ${hook.name} hook that gives its type as ${hook.type}`,
+    );
+  }
+});
+
 test("SECURITY explains hooks and skills", () => {
   const text = readFileSync(join(root, "SECURITY.md"), "utf8");
   assert.match(text, /hook/i);
