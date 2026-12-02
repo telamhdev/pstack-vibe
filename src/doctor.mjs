@@ -1,3 +1,4 @@
+import { execFile } from "node:child_process";
 import { constants } from "node:fs";
 import { access, mkdir, readFile, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -229,6 +230,28 @@ const vibeCompat = {
   },
 };
 
+/** Lean is an optional backend, so the check reports what is there and never fails. */
+const leanToolchain = {
+  id: "lean",
+  run() {
+    return new Promise((resolvePromise) => {
+      execFile("lean", ["--version"], { timeout: 5000, maxBuffer: 1024 * 1024 }, (error, stdout) => {
+        const optional =
+          "statechart's TLA+ mode needs no toolchain, and its Lean mode needs lean v4.34.1 on PATH";
+        if (error?.code === "ENOENT") {
+          resolvePromise({ ok: true, detail: `Lean 4 is optional: ${optional}` });
+          return;
+        }
+        const line = (stdout ?? "").split("\n")[0].trim();
+        resolvePromise({
+          ok: true,
+          detail: line ? `Lean 4 on PATH: ${line}; ${optional}` : `Lean 4 on PATH; ${optional}`,
+        });
+      });
+    });
+  },
+};
+
 /**
  * @typedef {object} DoctorContext
  * @property {string} pluginDir
@@ -256,6 +279,7 @@ export const CHECKS = [
   agentProfiles,
   modelAliases,
   vibeCompat,
+  leanToolchain,
 ];
 
 export async function doctor({ layout, vibe }) {

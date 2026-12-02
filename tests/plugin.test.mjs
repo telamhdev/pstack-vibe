@@ -1,18 +1,26 @@
 // tests/plugin.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "smol-toml";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const plugin = join(root, "generated/vibe");
 
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
 test("plugin.json has the required fields", () => {
   const manifest = JSON.parse(readFileSync(join(plugin, "plugin.json"), "utf8"));
   assert.equal(manifest.name, "pstack");
-  assert.equal(manifest.version, "0.15.42-vibe.1");
+  const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  assert.equal(manifest.version, version);
   assert.equal(manifest.license, "MIT");
   assert.equal(manifest.author.name, "telamh");
   assert.equal(manifest.extensions["ai.mistral.vibe"].schemaVersion, 1);
@@ -106,4 +114,21 @@ test("knowledge entries have folder frontmatter and a header after it", () => {
 test("knowledge entries exist", () => {
   assert.ok(readFileSync(join(plugin, "ai.mistral.vibe/knowledge/pstack-vibe/KNOWLEDGE.md"), "utf8").length > 0);
   assert.ok(readFileSync(join(plugin, "ai.mistral.vibe/knowledge/pstack-models/KNOWLEDGE.md"), "utf8").length > 0);
+});
+
+test("every relative reference a shipped skill points at exists in the tree", () => {
+  const skillsDir = join(plugin, "skills");
+  const missing = [];
+  for (const path of walk(skillsDir)) {
+    if (!path.endsWith(".md")) continue;
+    const text = readFileSync(path, "utf8");
+    for (const match of text.matchAll(/\]\(([^)#]+\.md)\)|`(references\/[a-z0-9-]+\.md)`/g)) {
+      const target = match[1] ?? match[2];
+      if (/^https?:/.test(target)) continue;
+      if (!existsSync(join(dirname(path), target))) {
+        missing.push(`${relative(skillsDir, path)} -> ${target}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], `skills point at files the plugin does not ship: ${missing.join(", ")}`);
 });

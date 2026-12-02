@@ -8,13 +8,16 @@ import { CHECKS, doctor } from "../src/doctor.mjs";
 import { installPlugin } from "../src/install.mjs";
 import { resolveLayout } from "../src/layout.mjs";
 import { removeTree } from "../src/tree.mjs";
-import { parseVibeVersion } from "../src/vibe.mjs";
+import { TESTED_VIBE_VERSIONS, parseVibeVersion, rangeText, supportedBounds } from "../src/vibe.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GENERATED = join(ROOT, "generated/vibe");
 
 const probeOf = (text) => async () => ({ kind: "ok", version: parseVibeVersion(text) });
-const supported = probeOf("vibe 3.1.2");
+const TESTED = TESTED_VIBE_VERSIONS[0];
+const RANGE = rangeText(supportedBounds(TESTED_VIBE_VERSIONS));
+const OUTSIDE = `${supportedBounds(TESTED_VIBE_VERSIONS).maxExclusive.major}.${supportedBounds(TESTED_VIBE_VERSIONS).maxExclusive.minor}.0`;
+const supported = probeOf(`vibe ${TESTED}`);
 
 /** chmod cannot deny write access to a directory on Windows, so the fixture cannot be built there. */
 const READ_ONLY_DIR =
@@ -77,8 +80,8 @@ function expect(result, status, pattern) {
   assert.match(result.out, pattern);
 }
 
-test("the check registry has ten uniquely identified checks", () => {
-  assert.equal(CHECKS.length, 10);
+test("the check registry has eleven uniquely identified checks", () => {
+  assert.equal(CHECKS.length, 11);
   const ids = CHECKS.map((check) => check.id);
   assert.deepEqual([...new Set(ids)], ids, `duplicate check id in ${ids.join(", ")}`);
   assert.deepEqual(ids, [
@@ -92,6 +95,7 @@ test("the check registry has ten uniquely identified checks", () => {
     "agent-profile-files",
     "model-aliases",
     "vibe-compat",
+    "lean",
   ]);
 });
 
@@ -103,9 +107,13 @@ test("a complete install passes every check", async () => {
     expect(result, 0, /^PASS {2}model aliases recorded in the sheet exist in /m);
     expect(result, 0, /^PASS {2}chain: chain\.tsv is installed and names only installed playbooks$/m);
     expect(result, 0, /^PASS {2}chain: .* is writable$/m);
-    expect(result, 0, /^PASS {2}vibe is on PATH: vibe 3\.1\.2$/m);
-    expect(result, 0, /^PASS {2}vibe 3\.1\.2 is within the tested range >=3\.1\.2 <3\.2\.0$/m);
-    assert.equal(result.report.checks.length, 10);
+    expect(result, 0, new RegExp(`^PASS {2}vibe is on PATH: vibe ${TESTED.replace(/\./g, "\\.")}$`, "m"));
+    expect(
+      result,
+      0,
+      new RegExp(`^PASS {2}vibe ${TESTED.replace(/\./g, "\\.")} is within the tested range ${RANGE}$`, "m"),
+    );
+    assert.equal(result.report.checks.length, 11);
   } finally {
     await home.cleanup();
   }
@@ -331,9 +339,9 @@ test("a missing skills manifest fails", async () => {
 test("the compat check fails when the installed Vibe is outside the range", async () => {
   const home = await fixture();
   try {
-    const result = await home.run(probeOf("vibe 3.9.9"));
-    expect(result, 1, /^FAIL {2}vibe 3\.9\.9 is outside the tested range >=3\.1\.2 <3\.2\.0$/m);
-    expect(result, 1, /^PASS {2}vibe is on PATH: vibe 3\.9\.9$/m);
+    const result = await home.run(probeOf(`vibe ${OUTSIDE}`));
+    expect(result, 1, new RegExp(`^FAIL {2}vibe ${OUTSIDE.replace(/\./g, "\\.")} is outside the tested range ${RANGE}$`, "m"));
+    expect(result, 1, new RegExp(`^PASS {2}vibe is on PATH: vibe ${OUTSIDE.replace(/\./g, "\\.")}$`, "m"));
   } finally {
     await home.cleanup();
   }
@@ -348,7 +356,7 @@ test("the compat check fails closed when vibe is absent or unparseable", async (
 
     const unparseable = await home.run(async () => ({ kind: "unparseable", text: "vibe nightly" }));
     expect(unparseable, 1, /^PASS {2}vibe is on PATH: vibe nightly$/m);
-    expect(unparseable, 1, /^FAIL {2}cannot parse a version from 'vibe nightly'; the tested range is >=3\.1\.2 <3\.2\.0$/m);
+    expect(unparseable, 1, new RegExp(`^FAIL {2}cannot parse a version from 'vibe nightly'; the tested range is ${RANGE}$`, "m"));
   } finally {
     await home.cleanup();
   }
@@ -360,7 +368,7 @@ test("the probe is resolved once per doctor run", async () => {
     let calls = 0;
     const counting = async () => {
       calls += 1;
-      return { kind: "ok", version: parseVibeVersion("vibe 3.1.2") };
+      return { kind: "ok", version: parseVibeVersion(`vibe ${TESTED}`) };
     };
     await doctor({ layout: home.layout, vibe: counting });
     assert.equal(calls, 1);

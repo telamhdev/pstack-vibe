@@ -77,7 +77,8 @@ test("generatePlugin copies skills, applies rules, and adds the header", async (
   assert.ok(existsSync(join(out, "plugin.json")));
 
   const manifest = JSON.parse(readFileSync(join(out, "plugin.json"), "utf8"));
-  assert.equal(manifest.version, "0.15.42-vibe.1");
+  const release = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+  assert.equal(manifest.version, release);
   assert.equal(manifest.author.name, "telamh");
   assert.equal(manifest.homepage, "https://github.com/telamh/pstack-vibe");
   assert.equal(manifest.repository, "https://github.com/telamh/pstack-vibe");
@@ -147,10 +148,6 @@ test("combined readonly rules keep one config_name per spawn", async () => {
   assert.doesNotMatch(howSpawn, /pstack:poteto-agent/);
   assert.doesNotMatch(how, /readonly: true/);
 
-  const reflect = readFileSync(join(out, "skills/reflect/SKILL.md"), "utf8");
-  assert.match(reflect, /config_name: "pstack:poteto-agent"/);
-  assert.match(reflect, /pstack-deepseek/);
-  assert.doesNotMatch(reflect, /readonly:/);
 });
 
 test("poteto-help links point at the repo and README documents the optional runtime", async () => {

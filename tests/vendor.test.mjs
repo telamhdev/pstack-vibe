@@ -10,8 +10,9 @@ const vendor = join(root, "vendor/pstack");
 
 test("vendored pstack is at the pinned version", () => {
   const manifest = JSON.parse(readFileSync(join(vendor, "plugin.json"), "utf8"));
+  const pin = JSON.parse(readFileSync(join(root, "adapters/substitutions.json"), "utf8"));
   assert.equal(manifest.name, "pstack");
-  assert.equal(manifest.version, "0.15.42");
+  assert.equal(manifest.version, pin.upstream.version);
   assert.equal(manifest.license, "MIT");
 });
 
@@ -21,9 +22,22 @@ test("vendored pstack keeps the upstream license", () => {
   assert.match(license, /Copyright \(c\) 2026 Lauren Tan/);
 });
 
-test("vendored pstack has all 58 skills", () => {
-  const skills = readdirSync(join(vendor, "skills"), { withFileTypes: true })
+test("every vendored skill reached the generated tree", () => {
+  const shipped = (dir) =>
+    readdirSync(join(dir, "skills"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .filter((entry) => existsSync(join(dir, "skills", entry.name, "SKILL.md")))
+      .map((entry) => entry.name)
+      .sort();
+  assert.deepEqual(shipped(join(root, "generated/vibe")), shipped(vendor));
+});
+
+test("SECURITY names the skill count the plugin ships", () => {
+  const shipped = readdirSync(join(root, "generated/vibe/skills"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .filter((entry) => existsSync(join(vendor, "skills", entry.name, "SKILL.md")));
-  assert.equal(skills.length, 58);
+    .filter((entry) => existsSync(join(root, "generated/vibe/skills", entry.name, "SKILL.md")));
+  const security = readFileSync(join(root, "SECURITY.md"), "utf8");
+  const named = security.match(/the (\d+) skill folders/);
+  assert.ok(named, "SECURITY.md no longer states the skill folder count");
+  assert.equal(Number(named[1]), shipped.length);
 });

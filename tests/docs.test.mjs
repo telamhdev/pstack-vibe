@@ -52,5 +52,6 @@ test("SECURITY explains hooks and skills", () => {
 
 test("CHANGELOG has the release", () => {
   const text = readFileSync(join(root, "CHANGELOG.md"), "utf8");
-  assert.match(text, /0\.15\.42-vibe\.1/);
+  const { version } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+  assert.ok(text.includes(version), `CHANGELOG has no entry for ${version}`);
 });

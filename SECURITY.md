@@ -12,7 +12,7 @@ remove it.
   copy is the built tree, whole:
   - `plugin.json`, `README.md`, `LICENSE`, `NOTICE.md`, and `skills.manifest`.
   - `assets/logo.png`.
-  - `skills/`, the 58 skill folders and nothing else.
+  - `skills/`, the 59 skill folders and nothing else.
   - `ai.mistral.vibe/`, holding `hooks.toml`, `chain.tsv` (the chain audit's requirement
     list), `scripts/` with `session-start.mjs`, `chain.mjs`, and `hook-payload.mjs`,
     `agents/` with three agent profiles, and `knowledge/` with two folders.

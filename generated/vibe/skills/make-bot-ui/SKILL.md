@@ -6,7 +6,7 @@ description: >-
   when exposing that UI on Tailscale.
 disable-model-invocation: true
 ---
-<!-- pstack-vibe: upstream bf0c7cd, substitutions v1 -->
+<!-- pstack-vibe: upstream eb55343, substitutions v2 -->
 
 > Skipped in Vibe: Cursor Automations and SendToUser. No Vibe equivalent. Stop here and tell the user this skill is unavailable in Vibe.
 

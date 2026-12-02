@@ -39,7 +39,7 @@ entries in `~/.vibe/config.toml`, confirms each alias with a one-turn headless c
 for a reasoning budget. Then it asks you to confirm three roles:
 
 1. **Main orchestrator.** Runs the playbook, the router, and the default code delegates.
-2. **Adversarial reviewer.** Leads the adversarial seats in arena, architect, and interrogate.
+2. **Adversarial reviewer.** Leads the adversarial seats in arena and interrogate.
 3. **Security reviewer.** Handles security-specific review and security review-thread triage.
 
 The defaults are DeepSeek for the orchestrator, GLM for the adversarial reviewer, and Mistral
@@ -65,10 +65,9 @@ entry, so the list length sets the panel size.
 Vibe fixes a model's thinking level in its `[[models]]` entry. The budget you pick maps to a
 level:
 
-- `unlimited` to `max`
-- `large` to `high` (the default)
-- `medium` to `medium`, or `high` where the model has no medium level
-- `small` to `low`
+- `large` to `xhigh` (the default, and the top of the ladder)
+- `medium` to `high`
+- `small` to `medium`
 
 If the base alias does not carry the chosen level, setup offers to add a variant alias. It
 shows the exact `[[models]]` entry and asks before writing it. If you decline, the role uses

@@ -18,12 +18,14 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const MODEL_SHEET = join(ROOT, "model-sheet", "roles.toml");
 const ADAPTER_DOC = join(ROOT, "docs", "harness", "vibe.md");
 
-// Vibe's reasoning effort for each pstack budget label. Only the default
-// budget ships with this port.
-const BUDGET_EFFORT = { large: "high" };
+// Vibe's thinking level for each pstack budget label. Only the default budget
+// ships with this port, and Vibe's ladder carries the same names, so the two
+// tables stay one.
+const BUDGET_EFFORT = { large: "xhigh", medium: "high", small: "medium" };
 
-const NODE_FLOOR = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
-  .engines.node.match(/\d+/)[0];
+const PACKAGE = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+
+const NODE_FLOOR = PACKAGE.engines.node.match(/\d+/)[0];
 
 const RUNTIME_NOTE = [
   "## Runtime",
@@ -309,7 +311,7 @@ export function renderModelKnowledge(sheet) {
     "Default role table for this port. `/pstack:setup-pstack` writes the user's sheet to",
     "`~/.vibe/pstack-models.md` (or `.vibe/pstack-models.md` for a project install).",
     "",
-    "# defaults: 2",
+    "# defaults: 3",
     `# budget: ${sheet.budget} (${effort})`,
     `# parent: ${sheet.parent}`,
     ...aliases.map((profile) => `# ${profile.replace(/^pstack-/, "")}: ${profile}`),
@@ -322,11 +324,8 @@ export function renderModelKnowledge(sheet) {
 function addPluginManifest(entries, vendorDir, adaptersDir, substitutions) {
   const templatePath = join(adaptersDir, "vibe", "plugin.json.tmpl");
   if (existsSync(templatePath)) {
-    const upstreamVersion =
-      substitutions.upstream?.version ??
-      JSON.parse(readFileSync(join(vendorDir, "plugin.json"), "utf8")).version;
     const content = renderTemplate(readFileSync(templatePath, "utf8"), {
-      ADAPTER_VERSION: `${upstreamVersion}-vibe.${substitutions.version}`,
+      ADAPTER_VERSION: PACKAGE.version,
     });
     JSON.parse(content);
     entries.set("plugin.json", {
@@ -343,8 +342,7 @@ function addPluginManifest(entries, vendorDir, adaptersDir, substitutions) {
     throw new Error(`Missing vendor plugin manifest: ${source}`);
   }
   const manifest = JSON.parse(readFileSync(source, "utf8"));
-  const upstreamVersion = substitutions.upstream?.version ?? manifest.version;
-  manifest.version = `${upstreamVersion}-vibe.${substitutions.version}`;
+  manifest.version = PACKAGE.version;
   manifest.description = "pstack by Lauren Tan, ported to the Mistral Vibe CLI by telamh.";
   manifest.author = { name: "telamh" };
   manifest.homepage = "https://github.com/telamh/pstack-vibe";

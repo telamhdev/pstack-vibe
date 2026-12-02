@@ -12,7 +12,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GENERATED = join(ROOT, "generated/vibe");
 
 const probeOf = (text) => async () => ({ kind: "ok", version: parseVibeVersion(text) });
-const supported = probeOf("vibe 3.1.2");
+const supported = probeOf("vibe 3.2.0");
 const unsupported = probeOf("vibe 3.9.9");
 
 const passingDrive = async () => ({
@@ -46,10 +46,10 @@ test("a passing doctor and drive report ok and remove the throwaway home", async
 
   assert.equal(report.ok, true);
   assert.equal(report.home, null);
-  assert.equal(report.vibeVersion, "vibe 3.1.2");
-  assert.equal(report.supported, ">=3.1.2 <3.2.0");
+  assert.equal(report.vibeVersion, "vibe 3.2.0");
+  assert.equal(report.supported, ">=3.2.0 <3.3.0");
   assert.equal(report.doctor.ok, true);
-  assert.equal(report.doctor.checks.length, 10);
+  assert.equal(report.doctor.checks.length, 11);
   assert.equal(report.drive.ok, true);
 
   const leaked = [...verifyHomes()].filter((name) => !before.has(name));

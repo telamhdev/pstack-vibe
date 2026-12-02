@@ -16,23 +16,15 @@ open questions, a README or tutorial sets the target, and the written plan comes
 /architect design the import pipeline before writing any code. i care most about how callers use it.
 ```
 
-[`/architect`](../../generated/vibe/skills/architect/SKILL.md) grounds itself first, tracing
-the code the design touches and running `/why` when it moves ownership or layers. Then it
-runs `/arena` to produce competing design sketches, with the caller's usage written first in
-each, followed by types, signatures, and a module map. Its runners come from the model sheet:
-DeepSeek and GLM by default.
-
-By default it proceeds straight from the synthesized design into implementation. If you want
-to see the design first, say so:
-
-```text
-/architect with checkpoint. stop and show me before implementing.
-```
+[`/architect`](../../generated/vibe/skills/architect/SKILL.md) traces every system the change
+touches, then sketches two different shapes for it: types, signatures, module boundaries. It
+picks the shape where each piece of state has one owner, each task has one way to do it, and
+callers need to know least. For a large or contested design it runs `/arena` instead of
+sketching alone.
 
 The design is not sacred once code starts. If implementation shows the same workaround in
 unrelated places, or types that only compile with `any` or forced casts, `/architect` treats
-that as proof the design is wrong. It scraps the sketch and starts over instead of patching
-around it.
+that as proof the design is wrong. It redesigns instead of patching around it.
 
 ## Fan out attempts with `/arena`
 
@@ -180,8 +172,8 @@ You might be wondering whether every change needs this. No. Most changes need no
 rough ladder:
 
 - A small, finished change you are unsure about needs `/interrogate` alone.
-- A change that crosses function boundaries or moves ownership earns `/architect`, which
-  brings `/arena` with it.
+- A change that crosses function boundaries or moves ownership earns `/architect`, and a
+  large or contested one brings `/arena` with it.
 - A standalone decision where independent attempts would help, like naming, formats, or an
   algorithm, is `/arena` directly.
 - A coverage matrix, set of parallel checks, or race with declared arms is `/swarm`.

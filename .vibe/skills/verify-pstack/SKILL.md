@@ -55,7 +55,7 @@ One read-only check that answers "is this instance worth driving?". It prints on
 `PASS` line per check and exits 0:
 
 ```
-PASS  vibe is on PATH: vibe 3.1.2
+PASS  vibe is on PATH: vibe 3.2.0
 PASS  plugin manifest at <home>/plugins/pstack/plugin.json names pstack
 PASS  skills: 58 SKILL.md files match skills.manifest
 PASS  hook file at <home>/plugins/pstack/ai.mistral.vibe/hooks.toml
@@ -64,7 +64,7 @@ PASS  chain: <home>/plugin-data/pstack is writable
 PASS  model sheet at <home>/pstack-models.md
 PASS  agent profiles named in the sheet exist in the agents directory or the plugin
 PASS  model aliases recorded in the sheet exist in <home>/config.toml
-PASS  vibe 3.1.2 is within the tested range >=3.1.2 <3.2.0
+PASS  vibe 3.2.0 is within the tested range >=3.2.0 <3.3.0
 ```
 
 Any `FAIL` line means the instance is not worth driving. Fix the cause, do not drive

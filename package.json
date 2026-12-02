@@ -1,6 +1,6 @@
 {
   "name": "pstack-vibe",
-  "version": "0.15.42-vibe.1",
+  "version": "0.15.50-vibe.1",
   "type": "module",
   "description": "pstack for the Mistral Vibe CLI",
   "license": "MIT",
@@ -26,7 +26,7 @@
   },
   "vibe": {
     "tested": [
-      "3.1.2"
+      "3.2.0"
     ]
   },
   "scripts": {

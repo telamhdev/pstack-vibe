@@ -6,7 +6,7 @@
 
 Run it with your own tools. Spawn workers with `agents.spawn`. Keep the program's state in the Project tracker (`notes.md`) and the Project store. Vibe has no PR or CI event subscriptions, so check a PR's live state with `gh pr view` and `gh pr checks` when you need it. Call no scripts, run no polling loops, and never relay messages or status between agents.
 
-The coordinator runs on `pstack-deepseek`, the `hardest tasks` profile.
+The coordinator runs on `pstack-deepseek`, the `judgment and prose` profile.
 
 #### Topology
 

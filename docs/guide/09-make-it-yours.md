@@ -41,10 +41,11 @@ Right after a task that taught you something, run:
 /reflect that took way too long. capture what we learned so the next run doesn't repeat it.
 ```
 
-[`/reflect`](../../generated/vibe/skills/reflect/SKILL.md) sends the transcript to three
-parallel reviewers, then a synthesizer sorts the proposals into `Accepted`, `Rejected`, and
-`Backlog` and waits for your approval before any skill changes. Approve a proposal only if it
-would change a future decision. One weird session is an anecdote, not a rule.
+[`/reflect`](../../generated/vibe/skills/reflect/SKILL.md) reads the whole transcript and
+routes each durable learning to an edit on a skill the session already used. It sorts the
+proposals into `Accepted`, `Rejected`, and `Backlog` and waits for your approval before any
+skill changes. Approve a proposal only if it would change a future decision. One weird
+session is an anecdote, not a rule.
 
 ## Fix the environment with `/correct`
 

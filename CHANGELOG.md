@@ -4,7 +4,7 @@ All notable changes to pstack-vibe are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses a
 `<upstream-version>-vibe.<n>` version scheme.
 
-## [Unreleased]
+## [0.15.50-vibe.1] - 2026-12-02
 
 ### Added
 
@@ -21,6 +21,13 @@ All notable changes to pstack-vibe are recorded here. The format follows
   declared range cannot drift from the versions that actually pass.
 - Windows support. `install`, `doctor`, and `verify` work on Windows, and CI runs the test
   suite and `verify` there.
+- An eleventh doctor check, `lean`, which reports whether a Lean 4 toolchain is on `PATH`.
+  The check never fails: `statechart`'s TLA+ mode needs no toolchain, and its Lean mode needs
+  `lean` v4.34.1.
+- Substitution rules are tested for liveness, so a rule whose upstream text moved shows up as
+  a failure instead of a silent miss.
+- A test that every relative reference a shipped skill points at exists in the tree, and one
+  that the skill count in `SECURITY.md` matches what the plugin ships.
 
 ### Changed
 
@@ -37,6 +44,25 @@ All notable changes to pstack-vibe are recorded here. The format follows
 - The session-start hook and the chain scripts are Node, not POSIX `sh`. `hooks.toml` invokes
   `node` on a path relative to the plugin root, so the hook commands work everywhere Vibe
   runs them, including PowerShell on Windows.
+- Synced the vendored pstack tree to upstream `eb55343` (pstack 0.15.50). The port ships 59
+  skills, including the new `/reframe`, and `poteto-mode` gains the `worker.md` kickoff every
+  subagent reads first.
+- The model sheet is rebuilt on upstream's role set. It writes `# defaults: 3`, retires
+  `hardest tasks`, `architect runners`, `reflect tooling`, `reflect judgment, divergent,
+  synthesizer`, and `formal verification`, and keeps `security review`.
+- The budget ladder is upstream's, and Vibe carries the same level names, so `large` is
+  `xhigh`, `medium` is `high`, and `small` is `medium`. `unlimited` is retired, because no
+  role runs above `xhigh`.
+- The substitution layer is generation 2. Rules whose upstream text moved are rewritten
+  against it, and 15 rules for text upstream deleted are gone.
+- The generated `plugin.json` takes its version from `package.json`, which is the release
+  authority, instead of rebuilding it from the pin.
+- `architect` and `reflect` are no longer forks. Upstream rewrote both and deleted their
+  reference files, so the port ships upstream's text.
+- The Vibe compatibility gate now claims `3.2.0` (`>=3.2.0 <3.3.0`). It is the version the
+  release was verified against, in a disposable Vibe home, through the hook, `/poteto-help`,
+  and the new `/reframe`. The CI compat matrix and the docs follow the list.
+- The guide's `/architect` and `/reflect` sections describe what those skills now do.
 
 ### Removed
 
@@ -110,6 +136,8 @@ The first release. pstack 0.15.42, ported to the Mistral Vibe CLI.
 - Cursor-only steps are skipped with a one-line note: Bugbot, Cursor Automations, cloud
   agents, Custom Modes, `cursor-team-kit` (`deslop`, `control-cli`, `control-ui`), and
   Cursor's built-in `/create-skill`. Vibe's `skill-creator` replaces the last one.
+- The forks for `architect`, `reflect`, and `reflect/references/synthesizer.md`. Their
+  reference files no longer exist upstream.
 
 ### Upstream
 
@@ -120,3 +148,4 @@ The first release. pstack 0.15.42, ported to the Mistral Vibe CLI.
   `vendor/pstack/LICENSE` and summarized in `NOTICE.md`.
 
 [0.15.42-vibe.1]: https://github.com/telamh/pstack-vibe/releases/tag/v0.15.42-vibe.1
+[0.15.50-vibe.1]: https://github.com/telamh/pstack-vibe/releases/tag/v0.15.50-vibe.1

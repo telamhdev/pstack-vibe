@@ -35,32 +35,38 @@ Classify the confirmed aliases by family. The defaults are DeepSeek, GLM, and Mi
 
 ### 2. Load current state
 
-If the sheet exists, read it. Treat its `# budget` line and role values as the current choices, and keep them on a re-run. A sheet without `# defaults: 2` is from an older setup; keep its lines but tell the user to review them. Drop a line whose role is not in step 5.
+If the sheet exists, read it. Treat its `# budget` line and role values as the current choices, and keep them on a re-run. Drop a line whose role is not in step 5, and name each one you dropped.
+
+A sheet without `# defaults: 3` is from an older setup. Keep its role values, and change three things before step 4, telling the user what you changed:
+
+- An `# budget: unlimited (max)` line becomes `large`, because no role runs above `xhigh`.
+- `hardest tasks`, `reflect tooling`, `reflect judgment, divergent, synthesizer`, `architect runners`, and `formal verification` are retired roles. Drop those lines rather than renaming them.
+- The same budget label now names one step more reasoning. `large` used to mean `high` and now means `xhigh`. Say so.
+
+Every other value is the user's choice and stays.
 
 ### 3. Ask for the budget
 
-Ask with `ask_user_question`. Offer these four options with these labels, and name the current budget when the sheet records one. With no sheet, say that `large` is the default.
+Ask with `ask_user_question`. Offer these three options with these labels, and name the current budget when the sheet records one. With no sheet, say that `large` is the default.
 
-- `unlimited — max reasoning`
-- `large — high reasoning`
-- `medium — medium reasoning`
-- `small — low reasoning`
+- `large — xhigh reasoning`
+- `medium — high reasoning`
+- `small — medium reasoning`
 
-Map the choice to a thinking level:
+Map the choice to a thinking level, which is the last token of the alias setup builds in step 8:
 
-- `unlimited` → `max`
-- `large` → `high`
-- `medium` → `medium`
-- `small` → `low`
+- `large` → `xhigh`
+- `medium` → `high`
+- `small` → `medium`
 
-If a model has no `medium` level, `medium` uses `high` for that model and says so.
+No level runs above `xhigh`. If a model has no `xhigh` level, `large` uses the highest level it does have and says so.
 
 ### 4. Ask the three key roles
 
 Ask these three with `ask_user_question`, in this order. Offer only the confirmed aliases plus `inherit-parent`. State the default for each.
 
 1. **Main orchestrator.** The model that runs the playbook, the router, and the default code delegates. Default: the DeepSeek alias.
-2. **Adversarial reviewer.** The model that leads the adversarial seats in arena, architect, and interrogate panels. Default: the GLM alias.
+2. **Adversarial reviewer.** The model that leads the adversarial seats in arena and interrogate panels. Default: the GLM alias.
 3. **Security reviewer.** The model that handles security-specific review and review-thread triage. Default: the Mistral Large 4 alias.
 
 If a default is missing, ask the user to choose from the confirmed aliases. If they do not choose, degrade: use the best available family for the missing role, repeat a family for a panel seat, and say what you substituted. The security reviewer never disappears silently. If the user picks `inherit-parent`, the role runs on the plugin's inherit-parent profile and the sheet uses `inherit-parent`.
@@ -69,10 +75,9 @@ If a default is missing, ask the user to choose from the confirmed aliases. If t
 
 Build the table from the three choices. The values are agent profile names, not raw aliases. Use `pstack-deepseek`, `pstack-glm`, and `pstack-ml4` for the default families, and `pstack-<family>` for any other family you detected.
 
-- **Main orchestrator profile.** Every code and judgment role: `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, `hardest tasks`, `reflect tooling`, `reflect judgment, divergent, synthesizer`, `swarm workers`, and `formal verification`.
+- **Main orchestrator profile.** Every code and judgment role: `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `judgment and prose`, and `swarm workers`.
 - **Arena runners.** The main, adversarial, and security profiles, in that order, with duplicates removed.
 - **Arena cross-judge pool.** The adversarial, security, and main profiles, in that order, with duplicates removed. The judge comes from a family other than the parent's.
-- **Architect runners.** The main and adversarial profiles, in that order, with duplicates removed.
 - **Interrogate reviewers.** The adversarial and main profiles, in that order, with duplicates removed.
 - **Security review.** The security profile.
 
@@ -85,8 +90,8 @@ Write the sheet. Overwrite the whole file so re-runs are idempotent. Shape:
 ```markdown
 # pstack model configuration
 # Written by /pstack:setup-pstack. Delete a line to fall back to the default.
-# defaults: 2
-# budget: large (high)
+# defaults: 3
+# budget: large (xhigh)
 # parent: deepseek-flash
 # deepseek: deepseek-flash
 # glm: glm-5-3
@@ -96,16 +101,11 @@ bug-fix: pstack-deepseek
 perf-issue: pstack-deepseek
 hillclimb: pstack-deepseek
 judgment and prose: pstack-deepseek
-hardest tasks: pstack-deepseek
-reflect tooling: pstack-deepseek
-reflect judgment, divergent, synthesizer: pstack-deepseek
+swarm workers: pstack-deepseek
 arena runners: pstack-deepseek, pstack-glm, pstack-ml4
 arena cross-judge pool: pstack-glm, pstack-ml4, pstack-deepseek
-swarm workers: pstack-deepseek
-architect runners: pstack-deepseek, pstack-glm
 interrogate reviewers: pstack-glm, pstack-deepseek
 security review: pstack-ml4
-formal verification: pstack-deepseek
 ```
 
 The `# parent:` line records the main orchestrator alias, or `inherit-parent` when that role inherits the session model. It is informational; the port does not require the parent to be DeepSeek. Write a `# <family>:` line only for a confirmed alias. Omit the line for a missing family and say what you substituted. The role values are profile names, so the sheet stays portable when an alias changes.

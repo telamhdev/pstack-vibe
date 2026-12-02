@@ -34,12 +34,6 @@ test("setup-pstack writes the Vibe sheet", () => {
   assert.match(text, /pstack-ml4/);
 });
 
-test("architect uses the Vibe model sheet path", () => {
-  const text = readFileSync(join(root, "generated/vibe/skills/architect/SKILL.md"), "utf8");
-  assert.doesNotMatch(text, /\.mdc/);
-  assert.match(text, /pstack-models\.md/);
-});
-
 test("arena uses three families and a cross-judge pool", () => {
   const text = readFileSync(join(root, "generated/vibe/skills/arena/SKILL.md"), "utf8");
   assert.match(text, /pstack-deepseek/);
@@ -55,19 +49,11 @@ test("interrogate is adversarial on GLM and DeepSeek", () => {
   assert.match(text, /pstack-ml4/);
 });
 
-test("swarm and reflect use Vibe spawn fields", () => {
-  for (const name of ["swarm", "reflect"]) {
-    const text = readFileSync(join(root, `generated/vibe/skills/${name}/SKILL.md`), "utf8");
-    assert.match(text, /agents\.spawn|config_name/);
-    assert.doesNotMatch(text, /subagent_type/);
-    assert.doesNotMatch(text, /run_in_background/);
-  }
-});
-
-test("reflect reads the model sheet from both scopes", () => {
-  const text = readFileSync(join(root, "generated/vibe/skills/reflect/SKILL.md"), "utf8");
-  assert.match(text, /~\/\.vibe\/pstack-models\.md/);
-  assert.match(text, /or `\.vibe\/pstack-models\.md` for a project install/);
+test("swarm uses Vibe spawn fields", () => {
+  const text = readFileSync(join(root, "generated/vibe/skills/swarm/SKILL.md"), "utf8");
+  assert.match(text, /agents\.spawn|config_name/);
+  assert.doesNotMatch(text, /subagent_type/);
+  assert.doesNotMatch(text, /run_in_background/);
 });
 
 test("feature.md is a fork carrying the chain gate contract", () => {
@@ -91,6 +77,4 @@ test("the playbooks name the chain gate where the run reads it", () => {
   const pr = readFileSync(join(root, "generated/vibe/skills/poteto-mode/playbooks/opening-a-pr.md"), "utf8");
   assert.match(pr, /pass `--body-file \.vibe\/pr-body\.md`/);
 
-  const architect = readFileSync(join(root, "generated/vibe/skills/architect/SKILL.md"), "utf8");
-  assert.match(architect, /Name each runner `architect-<n>`/);
 });
