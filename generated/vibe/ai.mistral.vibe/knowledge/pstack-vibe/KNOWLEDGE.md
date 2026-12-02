@@ -2,7 +2,7 @@
 name: pstack-vibe
 description: The Cursor-to-Vibe adapter: tool mapping, agent profiles, skill loading, and skipped Cursor-only features.
 ---
-<!-- pstack-vibe: upstream bf0c7cd, substitutions v1 -->
+<!-- pstack-vibe: upstream eb55343, substitutions v2 -->
 
 # pstack on the Mistral Vibe CLI
 

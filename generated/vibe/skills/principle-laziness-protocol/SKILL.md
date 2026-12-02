@@ -3,7 +3,7 @@ name: principle-laziness-protocol
 description: "Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
 disable-model-invocation: true
 ---
-<!-- pstack-vibe: upstream bf0c7cd, substitutions v1 -->
+<!-- pstack-vibe: upstream eb55343, substitutions v2 -->
 
 # Laziness Protocol
 

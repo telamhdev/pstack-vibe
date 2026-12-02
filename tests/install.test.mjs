@@ -16,14 +16,21 @@ import { fileURLToPath } from "node:url";
 import { installPlugin, uninstallPlugin } from "../src/install.mjs";
 import { resolveLayout } from "../src/layout.mjs";
 import { removeTree } from "../src/tree.mjs";
-import { UnsupportedVibeError, VibeMissingError, parseVibeVersion } from "../src/vibe.mjs";
+import {
+  TESTED_VIBE_VERSIONS,
+  UnsupportedVibeError,
+  VibeMissingError,
+  parseVibeVersion,
+  rangeText,
+  supportedBounds,
+} from "../src/vibe.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const GENERATED = join(ROOT, "generated/vibe");
 const CLI = join(ROOT, "bin/pstack-vibe.mjs");
 
 const probeOf = (text) => async () => ({ kind: "ok", version: parseVibeVersion(text) });
-const supported = probeOf("vibe 3.1.2");
+const supported = probeOf(`vibe ${TESTED_VIBE_VERSIONS[0]}`);
 const unsupported = probeOf("vibe 3.9.9");
 const absent = async () => ({ kind: "absent" });
 
@@ -164,7 +171,7 @@ test("the gate refuses a Vibe outside the tested range and writes nothing", asyn
     const layout = userLayout(join(work, "home"));
     await assert.rejects(install(layout, { vibe: unsupported }), (error) => {
       assert.ok(error instanceof UnsupportedVibeError);
-      assert.match(error.message, /outside the tested range >=3\.1\.2 <3\.2\.0/);
+      assert.ok(error.message.includes(`outside the tested range ${rangeText(supportedBounds(TESTED_VIBE_VERSIONS))}`), error.message);
       assert.match(error.message, /detected: vibe 3\.9\.9/);
       return true;
     });
@@ -310,7 +317,10 @@ test("the CLI refuses to install against an untested Vibe on PATH", { skip: SHEL
     const result = await runCli(["install"], { VIBE_HOME: home, PATH: `${bin}:${process.env.PATH}` });
 
     assert.equal(result.exitCode, 1, result.output);
-    assert.match(result.stderr, /outside the tested range >=3\.1\.2 <3\.2\.0/);
+    assert.ok(
+      result.stderr.includes(`outside the tested range ${rangeText(supportedBounds(TESTED_VIBE_VERSIONS))}`),
+      result.stderr,
+    );
     assert.match(result.stderr, /detected: vibe 3\.9\.9/);
     assert.equal(existsSync(join(home, "plugins/pstack")), false);
   } finally {
@@ -324,7 +334,7 @@ test("the CLI installs and uninstalls against a tested Vibe on PATH", { skip: SH
     const bin = join(work, "bin");
     mkdirSync(bin, { recursive: true });
     const fake = join(bin, "vibe");
-    writeFileSync(fake, "#!/bin/sh\necho 'vibe 3.1.2'\n");
+    writeFileSync(fake, `#!/bin/sh\necho 'vibe ${TESTED_VIBE_VERSIONS[0]}'\n`);
     chmodSync(fake, 0o755);
 
     const home = join(work, "home");

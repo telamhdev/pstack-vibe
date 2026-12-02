@@ -3,7 +3,7 @@ name: why
 description: "Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
 disable-model-invocation: true
 ---
-<!-- pstack-vibe: upstream bf0c7cd, substitutions v1 -->
+<!-- pstack-vibe: upstream eb55343, substitutions v2 -->
 
 # Why
 

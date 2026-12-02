@@ -10,8 +10,8 @@ The port defaults to three model families:
 
 | Role | Default family | Profile |
 | --- | --- | --- |
-| Main orchestrator, code delegates, judgment, prose, swarm workers, formal verification | DeepSeek V4.1 Flash 1017 | `pstack-deepseek` |
-| Adversarial reviewer, interrogate and architect panels, cross-judge | GLM 5.3 | `pstack-glm` |
+| Main orchestrator, code delegates, judgment, prose, swarm workers | DeepSeek V4.1 Flash 1017 | `pstack-deepseek` |
+| Adversarial reviewer, interrogate reviewers, cross-judge | GLM 5.3 | `pstack-glm` |
 | Security review, arena runner | Mistral Large 4 | `pstack-ml4` |
 
 DeepSeek is the default because pstack's work is agentic coding: long-horizon edits, bug
@@ -102,16 +102,11 @@ default families. The build-time copy is `model-sheet/roles.toml`; the installed
 | `perf-issue` | `pstack-deepseek` | Same. |
 | `hillclimb` | `pstack-deepseek` | Same. |
 | `judgment and prose` | `pstack-deepseek` | No benchmark shows GLM better at pstack's judgment work, and DeepSeek is cheaper. |
-| `hardest tasks` | `pstack-deepseek` | The hardest tier is long-horizon coding, where DeepSeek leads. |
-| `reflect tooling` | `pstack-deepseek` | Code-shaped work. |
-| `reflect judgment, divergent, synthesizer` | `pstack-deepseek` | Judgment; DeepSeek is the default. |
 | `swarm workers` | `pstack-deepseek` | Volume work; cheapest and fastest. |
 | `arena runners` | `pstack-deepseek`, `pstack-glm`, `pstack-ml4` | Three families for design bakeoffs; ML4 adds design and security judgment. |
 | `arena cross-judge pool` | `pstack-glm`, `pstack-ml4`, `pstack-deepseek` | The judge comes from a different family than the parent. |
-| `architect runners` | `pstack-deepseek`, `pstack-glm` | Two families for design exploration. |
 | `interrogate reviewers` | `pstack-glm`, `pstack-deepseek` | Adversarial review stays on the two strongest coding families. |
 | `security review` | `pstack-ml4` | Security-specific review, security review-thread triage, and security-sensitive blast-radius work. |
-| `formal verification` | `pstack-deepseek` | Rigor work, not security-specific. |
 
 `security review` applies to security review-thread triage, a security-specific review
 request, and a `blast-radius` run where the user names security, auth, privacy, or data risk.

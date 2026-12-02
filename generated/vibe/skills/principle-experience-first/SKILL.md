@@ -3,7 +3,7 @@ name: principle-experience-first
 description: "Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
 disable-model-invocation: true
 ---
-<!-- pstack-vibe: upstream bf0c7cd, substitutions v1 -->
+<!-- pstack-vibe: upstream eb55343, substitutions v2 -->
 
 # Experience First
 

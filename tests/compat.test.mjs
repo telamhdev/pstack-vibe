@@ -81,21 +81,28 @@ test("an untested patch inside the minor line is supported", () => {
   assert.equal(isSupported(version("3.1.3"), bounds), true);
 });
 
+const realBounds = supportedBounds(TESTED_VIBE_VERSIONS);
+const testedVersion = TESTED_VIBE_VERSIONS[0];
+const outsideVersion = `${realBounds.maxExclusive.major}.${realBounds.maxExclusive.minor}.0`;
+
 test("the gate passes a version inside the range", () => {
-  const passed = assertSupported({ kind: "ok", version: version("vibe 3.1.2") });
-  assert.equal(passed.text, "vibe 3.1.2");
+  const passed = assertSupported({ kind: "ok", version: version(`vibe ${testedVersion}`) });
+  assert.equal(passed.text, `vibe ${testedVersion}`);
 });
 
 test("the gate refuses a version outside the range and names both sides", () => {
   assert.throws(
-    () => assertSupported({ kind: "ok", version: version("vibe 3.9.9") }),
+    () => assertSupported({ kind: "ok", version: version(`vibe ${outsideVersion}`) }),
     (error) => {
       assert.ok(error instanceof UnsupportedVibeError);
-      assert.match(error.message, /Vibe 3\.9\.9 is outside the tested range >=3\.1\.2 <3\.2\.0\./);
-      assert.match(error.message, /detected: vibe 3\.9\.9/);
-      assert.match(error.message, /tested: {3}3\.1\.2/);
-      assert.equal(error.detected, "vibe 3.9.9");
-      assert.equal(error.supported, ">=3.1.2 <3.2.0");
+      assert.ok(
+        error.message.includes(`Vibe ${outsideVersion} is outside the tested range ${rangeText(realBounds)}.`),
+        error.message,
+      );
+      assert.ok(error.message.includes(`detected: vibe ${outsideVersion}`), error.message);
+      assert.ok(error.message.includes(`tested:   ${TESTED_VIBE_VERSIONS.join(", ")}`), error.message);
+      assert.equal(error.detected, `vibe ${outsideVersion}`);
+      assert.equal(error.supported, rangeText(realBounds));
       return true;
     },
   );

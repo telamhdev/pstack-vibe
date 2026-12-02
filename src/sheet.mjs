@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 const FAMILY_LINE = /^[a-z][a-z0-9-]*:\s*[^\s]+\s*$/;
 const COMMENT_PREFIX = /^\s*#\s*/;
 const PROFILE_TOKEN = /pstack-[a-z0-9][a-z0-9-]*/g;
-const LEVEL_SUFFIX = /-(max|high|medium|low)$/;
+const LEVEL_SUFFIX = /-(xhigh|max|high|medium|low)$/;
 
 /** The sheet format closes its metadata keys; the family set stays open. */
 const METADATA_KEYS = new Set(["defaults", "budget", "parent"]);

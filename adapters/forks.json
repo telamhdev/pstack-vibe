@@ -22,11 +22,6 @@
       "reason": "Vibe spawn fields, the worker profile, and worktree workers with the base branch in the brief."
     },
     {
-      "path": "skills/reflect/SKILL.md",
-      "source": "adapters/forks/skills/reflect/SKILL.md",
-      "reason": "Vibe spawn fields, session log location, MCP-capable reviewers, and model profiles."
-    },
-    {
       "path": "skills/interrogate/SKILL.md",
       "source": "adapters/forks/skills/interrogate/SKILL.md",
       "reason": "GLM and DeepSeek adversaries, Vibe spawn fields, and security findings routed to the security review role."
@@ -65,16 +60,6 @@
       "path": "skills/poteto-mode/references/bugbot-triage.md",
       "source": "adapters/forks/skills/poteto-mode/references/bugbot-triage.md",
       "reason": "GitHub security review threads and the security review role."
-    },
-    {
-      "path": "skills/architect/SKILL.md",
-      "source": "adapters/forks/skills/architect/SKILL.md",
-      "reason": "The todo list in the reply and the Vibe model sheet runners."
-    },
-    {
-      "path": "skills/reflect/references/synthesizer.md",
-      "source": "adapters/forks/skills/reflect/references/synthesizer.md",
-      "reason": "Vibe's builtin skill-creator routing label."
     },
     {
       "path": "skills/poteto-mode/scripts/worktree-audit.sh",

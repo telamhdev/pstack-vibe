@@ -19,7 +19,7 @@ const forbidden = [
   { pattern: /subagent_type/ },
   { pattern: /claude-opus/ },
   { pattern: /claude-fable/ },
-  { pattern: /gemini-4-carbon/ },
+  { pattern: /gemini-4-/ },
   { pattern: /\.cursor\// },
   { pattern: /\.mdc\b/ },
   { pattern: /`Task`/ },
@@ -29,7 +29,6 @@ const forbidden = [
   { pattern: /`Shell`/ },
   {
     pattern: /\bcreate-skill\b/,
-    allow: ["reflect/SKILL.md"],
   },
   { pattern: /(?<![\w./])\/babysit\b/ },
   { pattern: /(?<![\w./])\/verify(?![\w-])/ },
@@ -76,7 +75,9 @@ test("the adapter doc is generated", () => {
     join(root, "generated/vibe/ai.mistral.vibe/knowledge/pstack-vibe/KNOWLEDGE.md"),
     "utf8",
   );
-  assert.match(text, /<!-- pstack-vibe: upstream bf0c7cd, substitutions v1 -->/);
+  const pin = JSON.parse(readFileSync(join(root, "adapters/substitutions.json"), "utf8"));
+  const header = `<!-- pstack-vibe: upstream ${pin.upstream.commit.slice(0, 7)}, substitutions v${pin.version} -->`;
+  assert.ok(text.includes(header), `adapter doc header is not ${header}`);
   assert.match(text, /agents\.spawn/);
   assert.match(text, /pstack:readonly/);
   assert.match(text, /Skipped in Vibe/);

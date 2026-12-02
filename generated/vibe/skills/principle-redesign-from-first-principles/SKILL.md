@@ -3,7 +3,7 @@ name: principle-redesign-from-first-principles
 description: "Apply when integrating a new requirement into an existing design."
 disable-model-invocation: true
 ---
-<!-- pstack-vibe: upstream bf0c7cd, substitutions v1 -->
+<!-- pstack-vibe: upstream eb55343, substitutions v2 -->
 
 # Redesign From First Principles
 

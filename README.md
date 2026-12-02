@@ -30,7 +30,7 @@ npx pstack-vibe install
 
 That copies the generated plugin to `~/.vibe/plugins/pstack` (user scope). The package ships
 the prebuilt plugin tree, so there is no build step and no git clone. Name a version to pin
-it, as in `npx pstack-vibe@0.15.42-vibe.1 install`.
+it, as in `npx pstack-vibe@0.15.50-vibe.1 install`.
 
 Installing needs Node 22 or newer, because the installer and the doctor are Node programs.
 `npx` ships with Node, so a machine that has `npx` has what it needs. Node 22 is also needed
@@ -70,7 +70,7 @@ The installer reads `vibe --version` and refuses to install outside the range th
 tested against, naming both the range and the version it found. The range is derived from the
 `vibe.tested` list in `package.json`, and CI runs `verify` against every version in that list,
 so a version cannot be claimed as tested without passing. This release is tested against Vibe
-`>=3.1.2 <3.2.0`.
+`>=3.2.0 <3.3.0`.
 
 ### From a checkout
 
@@ -103,7 +103,7 @@ a reasoning budget, and asks you to confirm three roles:
 
 1. **Main orchestrator.** Runs the playbook, the router, and the default code delegates.
    Default: the DeepSeek alias.
-2. **Adversarial reviewer.** Leads the adversarial seats in arena, architect, and interrogate
+2. **Adversarial reviewer.** Leads the adversarial seats in arena and interrogate
    panels. Default: the GLM alias.
 3. **Security reviewer.** Handles security-specific review and security review-thread triage.
    Default: the Mistral Large 4 alias.
@@ -245,7 +245,7 @@ adaptation:
   They cover Vibe's spawn fields, asynchronous reports, model profiles, skill loading by
   path, and the three key setup roles.
 
-The upstream pin is commit `bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7`, version `0.15.42`.
+The upstream pin is commit `eb55343ae3a4756eb49fee9367d1e870992414b4`, version `0.15.50`.
 `vendor/pstack/` holds that tree, and `vendor/pstack/LICENSE` reproduces the MIT notice.
 `npm run generate` rebuilds `generated/vibe/`; `npm run check` fails when the committed tree
 drifts from a fresh build. The tests assert that every fork matches its source exactly and
@@ -283,7 +283,7 @@ The port is independent and is not endorsed by Lauren Tan, Mistral, or Cursor.
   which Vibe's `bash` tool already prefers when it is installed. The decision log works
   without `log.sh`, since a bare `printf` appending a row is enough. The worktree cleanup
   playbook calls `worktree-audit.sh` as its first step, so that playbook needs it.
-- **Experimental plugin format.** The port targets the Vibe 3.1.2 plugin format: `plugin.json`,
+- **Experimental plugin format.** The port targets the Vibe 3.2.0 plugin format: `plugin.json`,
   `skills/`, and `ai.mistral.vibe/{hooks.toml,agents/*.toml}`. The format can change, and a
   change can break the generated tree.
 - **Cursor-only features are skipped.** Bugbot, Cursor Automations, cloud agents, Custom
