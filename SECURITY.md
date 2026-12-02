@@ -31,7 +31,8 @@ directory.
 `npx pstack-vibe uninstall` removes the plugin directory. `uninstall --purge` also
 removes the model sheet and the `pstack-*.toml` profiles. It does not remove model entries
 that setup added to `config.toml`, and neither form removes the run directories the hooks
-wrote under `~/.vibe/plugin-data/pstack/`. Delete those by hand if you want them gone.
+wrote under the plugin's data folder in `~/.vibe/plugin-data/`. Delete those by hand if you want
+them gone.
 
 ## Hooks execute commands
 
@@ -62,8 +63,8 @@ Three of the four write files. `pstack-context` creates an empty `ready` marker,
 `pstack-chain-arm` an empty `armed` marker, and `pstack-chain-record` appends a line of
 evidence to `evidence.tsv` after each tool call that ran, so that one writes on every tool
 call rather than once per session. All three stay inside one directory per session,
-`$PLUGIN_DATA/runs/<session-id>/`, which resolves to `~/.vibe/plugin-data/pstack/` unless
-`PLUGIN_DATA` or `VIBE_HOME` says otherwise. None of them writes into the plugin directory,
+`$PLUGIN_DATA/runs/<session-id>/`. Vibe sets `PLUGIN_DATA` for every hook, so in a session this
+is the plugin's data folder under `~/.vibe/plugin-data/`. None of them writes into the plugin directory,
 your repository, or your Vibe config. `chain.tsv` is read-only input to the audit, and no
 hook edits it. None of the scripts makes a network call.
 
