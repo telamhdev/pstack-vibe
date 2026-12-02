@@ -41,8 +41,9 @@ skipped step stays in the list as `skip: <reason>`.
 
 DeepSeek V4.1 Flash 1017 is the default for code, judgment, prose, swarm workers, and the
 hardest tasks. GLM 5.3 is the adversarial reviewer and a cross-judge. Mistral Large 4 is the
-security reviewer and an arena runner. See the repository's `docs/model-selection.md` for the
-evidence.
+security reviewer and an arena runner. See
+[docs/model-selection.md](https://github.com/telamh/pstack-vibe/blob/main/docs/model-selection.md)
+for the evidence.
 
 ## Credits
 

@@ -30,10 +30,8 @@ Here is what you will learn:
 
 Read the pages in order the first time. After that, each page stands alone.
 
-This guide is Vibe-specific. The plugin also ships an upstream copy of the guide at
-`generated/vibe/docs/guide/`, which keeps Cursor's install and harness steps. Use this guide
-for a Vibe install, and the [adapter doc](../harness/vibe.md) when you need to map a Cursor
-name.
+This guide is Vibe-specific. Use it for a Vibe install, and the
+[adapter doc](../harness/vibe.md) when you need to map a Cursor name.
 
 When you are stuck, or cannot tell which skill fits, type
 [`/pstack:poteto-help`](../../generated/vibe/skills/poteto-help/SKILL.md) with your question:

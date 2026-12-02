@@ -8,9 +8,14 @@ remove it.
 
 `npx pstack-vibe install` writes one directory:
 
-- `~/.vibe/plugins/pstack/` (user scope) or `.vibe/plugins/pstack/` (project scope). It
-  contains `plugin.json`, the 58 skills, the guide, the hook, the agent profiles, the
-  knowledge files, and the session-start script.
+- `~/.vibe/plugins/pstack/` (user scope) or `.vibe/plugins/pstack/` (project scope). The
+  copy is the built tree, whole:
+  - `plugin.json`, `README.md`, `LICENSE`, `NOTICE.md`, and `skills.manifest`.
+  - `assets/logo.png`.
+  - `skills/`, the 58 skill folders and nothing else.
+  - `ai.mistral.vibe/`, holding `hooks.toml`, `chain.tsv` (the chain audit's requirement
+    list), `scripts/` with `session-start.mjs`, `chain.mjs`, and `hook-payload.mjs`,
+    `agents/` with three agent profiles, and `knowledge/` with two folders.
 
 It does not edit `~/.vibe/config.toml`, your shell profile, or any file outside that plugin
 directory.
@@ -25,27 +30,50 @@ directory.
 
 `npx pstack-vibe uninstall` removes the plugin directory. `uninstall --purge` also
 removes the model sheet and the `pstack-*.toml` profiles. It does not remove model entries
-that setup added to `config.toml`; delete those by hand if you added them.
+that setup added to `config.toml`, and neither form removes the run directories the hooks
+wrote under the plugin's data folder in `~/.vibe/plugin-data/`. Delete those by hand if you want
+them gone.
 
 ## Hooks execute commands
 
-The plugin registers one `session_start` hook:
+`ai.mistral.vibe/hooks.toml` registers four hooks. Each one runs a Node script from the
+plugin's own copy:
 
-```toml
-[[hooks]]
-name = "pstack-context"
-type = "session_start"
-command = "node ai.mistral.vibe/scripts/session-start.mjs"
-```
+| Hook | Type | What it does |
+| ---- | ---- | ------------ |
+| `pstack-context` | `session_start` | Prints the plugin root, the adapter doc, the role table, and your model sheet into the session context. Creates the session's run directory. |
+| `pstack-chain-arm` | `pre_agent` | Marks the run directory as armed when your prompt names `poteto-mode`. |
+| `pstack-chain-record` | `post_tool` | Appends one line to the session's `evidence.tsv` after every tool call that ran. |
+| `pstack-chain-gate` | `pre_tool`, matched on `re:bash\|process_start` | Audits a bash or `process_start` call and can refuse it. |
 
-That command runs a Node script at the start of every session. The script names the plugin
-root, the adapter doc, and the role table, reads the model sheet, and points at
-`/pstack:poteto-mode`. It does not make network calls, and it does not write files.
+The gate can block a tool call, and only inside an armed run. `pstack-chain-arm` writes the
+`armed` marker when your prompt names `poteto-mode`, and `chain.mjs gate` audits nothing
+without that marker, so an ordinary session never sees a refusal from it. An armed run is
+audited on four command shapes: `gh pr create`, a `gh api` POST to `/pulls`,
+`gh pr checks --watch` or `gh run watch`, and `pstack-vibe update` or `install --force`. A
+call that fails the audit returns a `deny` decision whose reason lists the failed rows, and
+Vibe does not run the call. Opening a PR is the one this bites: it waits until the run's
+recorded evidence satisfies the requirement rows in `ai.mistral.vibe/chain.tsv`.
 
-A hook is code, not configuration. Read
-`~/.vibe/plugins/pstack/ai.mistral.vibe/scripts/session-start.mjs` before you install a
-release you did not build. If you do not want the hook to run, remove the `[[hooks]]` entry
-from `ai.mistral.vibe/hooks.toml` or uninstall the plugin.
+That `deny` is the only thing in the plugin that stops an action. `hooks.toml` sets no
+`strict`, so a script that crashes, times out, or exits non-zero produces a warning and the
+action proceeds.
+
+Three of the four write files. `pstack-context` creates an empty `ready` marker,
+`pstack-chain-arm` an empty `armed` marker, and `pstack-chain-record` appends a line of
+evidence to `evidence.tsv` after each tool call that ran, so that one writes on every tool
+call rather than once per session. All three stay inside one directory per session,
+`$PLUGIN_DATA/runs/<session-id>/`. Vibe sets `PLUGIN_DATA` for every hook, so in a session this
+is the plugin's data folder under `~/.vibe/plugin-data/`. None of them writes into the plugin directory,
+your repository, or your Vibe config. `chain.tsv` is read-only input to the audit, and no
+hook edits it. None of the scripts makes a network call.
+
+A hook is code, not configuration. Read `ai.mistral.vibe/scripts/session-start.mjs`,
+`chain.mjs`, and `hook-payload.mjs` under `~/.vibe/plugins/pstack/` before you install a
+release you did not build. If you do not want these hooks to run, delete all four
+`[[hooks]]` entries from `ai.mistral.vibe/hooks.toml`, or uninstall the plugin. Deleting
+the three `pstack-chain` entries stops the audit and its file writes, and keeps the session
+context.
 
 ## Skills are prompt text
 
@@ -95,7 +123,7 @@ npx pstack-vibe uninstall
 ```
 
 For a project install, run the same command with `--project` from that repository. Start a
-new session, or run `/reload-plugins`, so Vibe drops the plugin and its hook.
+new session, or run `/reload-plugins`, so Vibe drops the plugin and its four hooks.
 
 To remove everything setup wrote, including the model sheet and profiles:
 
